@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wiremit Transfers</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy-950: #071426;
+      --navy-900: #0b1f3a;
+      --navy-800: #12315c;
+      --green-600: #0e9f6e;
+      --green-700: #0b7f58;
+      --green-50: #e8f7f1;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --ring: rgba(14, 159, 110, .25);
+      --red: #dc2626;
+      --red-50: #fef2f2;
+      --amber: #b45309;
+      --amber-50: #fffbeb;
+      --slate-100: #f1f5f9;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-font-smoothing: antialiased; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px; line-height: 1.5;
+    }
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* Top bar */
+    .topbar {
+      background: var(--navy-950); color: #fff;
+      border-bottom: 1px solid rgba(255, 255, 255, .08);
+    }
+    .topbar-inner {
+      max-width: 1120px; margin: 0 auto; padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; letter-spacing: -.01em; }
+    .brand svg { display: block; }
+    .secure {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500;
+      color: #bfe9d9; background: rgba(14, 159, 110, .15);
+      border: 1px solid rgba(14, 159, 110, .35); padding: 4px 10px; border-radius: 999px;
+    }
+
+    /* Hero */
+    .hero { background: linear-gradient(180deg, var(--navy-950) 0%, var(--navy-900) 100%); color: #fff; padding: 28px 0 78px; }
+    .hero-inner { max-width: 1120px; margin: 0 auto; padding: 0 24px; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+    .hero h1 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
+    .hero p { margin: 4px 0 0; color: #9fb3cf; }
+    .who { min-width: 240px; }
+    .who label { color: #9fb3cf; margin: 0 0 6px; }
+    .who select { background-color: rgba(255, 255, 255, .06); color: #fff; border-color: rgba(255, 255, 255, .18); }
+    .who select option { color: var(--ink); }
+
+    /* Layout */
+    .wrap { max-width: 1120px; margin: -52px auto 40px; padding: 0 24px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+    .grid { display: grid; grid-template-columns: 360px 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) { .stats { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px -12px rgba(15, 23, 42, .12);
+    }
+    .card-head { padding: 18px 22px 0; }
+    .card-head h2 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
+    .card-head p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+    .card-body { padding: 18px 22px 22px; }
+
+    .stat { padding: 18px 20px; }
+    .stat .k { color: var(--muted); font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .06em; }
+    .stat .v { margin-top: 6px; font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
+    .stat .s { color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+    /* Form */
+    label { display: block; font-size: 13px; font-weight: 500; margin: 16px 0 6px; }
+    select, input {
+      width: 100%; height: 42px; padding: 0 12px; font: inherit; color: var(--ink);
+      background: #fff; border: 1px solid var(--line); border-radius: 10px;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    select:focus, input:focus, button:focus-visible {
+      outline: none; border-color: var(--green-600); box-shadow: 0 0 0 4px var(--ring);
+    }
+    .amount-wrap { position: relative; }
+    .amount-wrap span { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-weight: 500; }
+    .amount-wrap input { padding-left: 28px; font-size: 18px; font-weight: 600; height: 48px; }
+    .hint { color: var(--muted); font-size: 12px; margin-top: 6px; }
+    .chips { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .chip {
+      border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px;
+      padding: 4px 12px; font: inherit; font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .chip:hover { background: var(--slate-100); }
+
+    .summary { margin-top: 20px; border: 1px dashed var(--line); background: #fafbfd; border-radius: 10px; padding: 12px 14px; }
+    .summary .row { display: flex; justify-content: space-between; padding: 3px 0; color: var(--muted); }
+    .summary .row b { color: var(--ink); font-weight: 500; }
+    .summary .total { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 10px; color: var(--ink); font-weight: 600; font-size: 15px; }
+    .summary .total b { font-weight: 700; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid transparent;
+      font: inherit; font-weight: 600; cursor: pointer; transition: background .15s, transform .05s;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { width: 100%; margin-top: 18px; background: var(--navy-800); color: #fff; }
+    .btn-primary:hover { background: var(--navy-900); }
+    .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
+    .btn-outline { background: #fff; border-color: var(--line); color: var(--ink); height: 38px; }
+    .btn-outline:hover { background: var(--slate-100); }
+    .btn-danger { background: var(--red); color: #fff; height: 38px; }
+    .btn-danger:hover { background: #b91c1c; }
+    .spinner { width: 14px; height: 14px; border: 2px solid rgba(255, 255, 255, .4); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; display: none; }
+    .loading .spinner { display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Table */
+    .toolbar { display: flex; align-items: center; justify-content: space-between; padding: 18px 22px 0; gap: 12px; flex-wrap: wrap; }
+    .tabs { display: inline-flex; background: var(--slate-100); border-radius: 10px; padding: 3px; gap: 2px; flex-wrap: wrap; }
+    .tab { border: 0; background: transparent; font: inherit; font-size: 12px; font-weight: 500; color: var(--muted); padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+    .tab[aria-selected="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(15, 23, 42, .1); }
+    .table-wrap { overflow-x: auto; padding: 8px 10px 14px; }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; font-size: 11px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    td { padding: 14px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    tr:last-child td { border-bottom: 0; }
+    th.r, td.r { text-align: right; }
+    .ref { font-weight: 600; }
+    .sub { color: var(--muted); font-size: 12px; }
+    .badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .PENDING { background: var(--amber-50); color: var(--amber); }
+    .PAID { background: var(--green-50); color: var(--green-700); }
+    .FAILED { background: var(--red-50); color: var(--red); }
+    .CANCELLED { background: var(--slate-100); color: var(--muted); }
+    .link-danger { background: none; border: 0; font: inherit; font-size: 13px; font-weight: 500; color: var(--red); cursor: pointer; padding: 4px 8px; border-radius: 8px; }
+    .link-danger:hover { background: var(--red-50); }
+
+    .empty { text-align: center; padding: 44px 20px; color: var(--muted); }
+    .empty strong { display: block; color: var(--ink); margin-bottom: 4px; font-size: 15px; }
+    .skeleton td div { height: 14px; border-radius: 6px; background: linear-gradient(90deg, #eef2f6 25%, #f8fafc 50%, #eef2f6 75%); background-size: 200% 100%; animation: shimmer 1.2s infinite; }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+
+    /* Toasts */
+    #toasts { position: fixed; right: 20px; bottom: 20px; display: flex; flex-direction: column; gap: 10px; z-index: 50; }
+    .toast {
+      min-width: 260px; max-width: 360px; background: #fff; border: 1px solid var(--line);
+      border-left: 4px solid var(--green-600); border-radius: 10px; padding: 12px 14px;
+      box-shadow: 0 10px 30px -10px rgba(15, 23, 42, .3); animation: pop .2s ease-out;
+    }
+    .toast.err { border-left-color: var(--red); }
+    .toast b { display: block; font-size: 13px; }
+    .toast span { color: var(--muted); font-size: 13px; }
+    @keyframes pop { from { opacity: 0; transform: translateY(8px); } }
+
+    /* Dialog */
+    dialog { border: 1px solid var(--line); border-radius: 14px; padding: 22px; max-width: 380px; width: calc(100% - 40px); box-shadow: 0 24px 60px -20px rgba(15, 23, 42, .4); }
+    dialog::backdrop { background: rgba(7, 20, 38, .5); }
+    dialog h3 { margin: 0 0 6px; font-size: 16px; }
+    dialog p { margin: 0 0 18px; color: var(--muted); }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+    footer { text-align: center; color: var(--muted); font-size: 12px; padding: 0 0 30px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
+          <circle cx="13" cy="13" r="12" stroke="#0e9f6e" stroke-width="2"/>
+          <path d="M8 9l5 8 5-8" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Wiremit
+      </div>
+      <span class="secure">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        Secure transfers
+      </span>
+    </div>
+  </div>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div>
+        <h1>Transfers</h1>
+        <p>Send USD to saved recipients. Fees are 3% with a USD 2.00 minimum.</p>
+      </div>
+      <div class="who">
+        <label for="customer">Signed in as</label>
+        <select id="customer"></select>
+      </div>
+    </div>
+  </section>
+
+  <main class="wrap">
+    <div class="stats">
+      <div class="card stat"><div class="k">Total sent</div><div class="v num" id="st-sent">$0.00</div><div class="s">Excludes failed and cancelled</div></div>
+      <div class="card stat"><div class="k">Fees paid</div><div class="v num" id="st-fees">$0.00</div><div class="s">On the same transfers</div></div>
+      <div class="card stat"><div class="k">Pending</div><div class="v num" id="st-pending">0</div><div class="s">Awaiting completion</div></div>
+    </div>
+
+    <div class="grid">
+      <section class="card" aria-labelledby="new-title">
+        <div class="card-head">
+          <h2 id="new-title">New transfer</h2>
+          <p>Choose a recipient and an amount.</p>
+        </div>
+        <div class="card-body">
+          <form id="form" novalidate>
+            <label for="recipient" style="margin-top:0">Recipient</label>
+            <select id="recipient"></select>
+
+            <label for="amount">Amount</label>
+            <div class="amount-wrap">
+              <span>$</span>
+              <input id="amount" class="num" type="number" inputmode="decimal" step="0.01" min="10" max="1000" placeholder="0.00">
+            </div>
+            <div class="hint">Between $10.00 and $1,000.00</div>
+            <div class="chips">
+              <button type="button" class="chip" data-v="50">$50</button>
+              <button type="button" class="chip" data-v="100">$100</button>
+              <button type="button" class="chip" data-v="250">$250</button>
+              <button type="button" class="chip" data-v="500">$500</button>
+            </div>
+
+            <div class="summary num">
+              <div class="row"><span>Amount</span><b id="s-amount">$0.00</b></div>
+              <div class="row"><span>Fee</span><b id="s-fee">$0.00</b></div>
+              <div class="row total"><span>Total to pay</span><b id="s-total">$0.00</b></div>
+            </div>
+
+            <button class="btn btn-primary" id="submit" type="submit">
+              <span class="spinner"></span><span>Send transfer</span>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="hist-title">
+        <div class="toolbar">
+          <div>
+            <h2 id="hist-title" style="margin:0;font-size:16px;font-weight:600">Transfer history</h2>
+            <div class="sub" style="margin-top:2px">Newest first</div>
+          </div>
+          <div class="tabs" role="tablist" id="tabs">
+            <button class="tab" role="tab" data-s="" aria-selected="true">All</button>
+            <button class="tab" role="tab" data-s="PENDING" aria-selected="false">Pending</button>
+            <button class="tab" role="tab" data-s="PAID" aria-selected="false">Paid</button>
+            <button class="tab" role="tab" data-s="FAILED" aria-selected="false">Failed</button>
+            <button class="tab" role="tab" data-s="CANCELLED" aria-selected="false">Cancelled</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Reference</th><th>Recipient</th>
+                <th class="r">Amount</th><th class="r">Fee</th><th class="r">Total</th>
+                <th>Status</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <div id="empty" class="empty" hidden>
+            <strong>No transfers found</strong>
+            Create a transfer or choose another status.
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>Wiremit transfers service · Demo environment</footer>
+
+  <div id="toasts" aria-live="polite"></div>
+
+  <dialog id="confirm">
+    <h3>Cancel this transfer?</h3>
+    <p id="confirm-text"></p>
+    <div class="dialog-actions">
+      <button class="btn btn-outline" id="confirm-no" type="button">Keep it</button>
+      <button class="btn btn-danger" id="confirm-yes" type="button">Cancel transfer</button>
+    </div>
+  </dialog>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const money = (v) => "$" + Number(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    const state = { transfers: [], recipients: {}, filter: "" };
+
+    async function api(path, options) {
+      const res = await fetch(path, options);
+      let data = null;
+      try { data = await res.json(); } catch (e) {}
+      if (!res.ok) throw new Error((data && data.error) || "Request failed (" + res.status + ")");
+      return data;
+    }
+
+    function toast(title, text, isError) {
+      const el = document.createElement("div");
+      el.className = "toast" + (isError ? " err" : "");
+      const b = document.createElement("b");
+      b.textContent = title;
+      const s = document.createElement("span");
+      s.textContent = text;
+      el.append(b, s);
+      $("toasts").appendChild(el);
+      setTimeout(() => el.remove(), 4500);
+    }
+
+    function fillSelect(select, items, label) {
+      select.replaceChildren();
+      items.forEach((item) => {
+        const o = document.createElement("option");
+        o.value = item.id;
+        o.textContent = label(item);
+        select.appendChild(o);
+      });
+    }
+
+    // Preview only. The server calculates the real fee.
+    function updateSummary() {
+      const cents = Math.round(parseFloat($("amount").value) * 100);
+      if (!Number.isFinite(cents) || cents <= 0) {
+        ["s-amount", "s-fee", "s-total"].forEach((id) => ($(id).textContent = "$0.00"));
+        return;
+      }
+      const feeCents = Math.max(Math.floor((cents * 3 + 50) / 100), 200);
+      $("s-amount").textContent = money(cents / 100);
+      $("s-fee").textContent = money(feeCents / 100);
+      $("s-total").textContent = money((cents + feeCents) / 100);
+    }
+
+    function renderStats() {
+      const counted = state.transfers.filter((t) => t.status === "PENDING" || t.status === "PAID");
+      const sent = counted.reduce((sum, t) => sum + Math.round(parseFloat(t.amount) * 100), 0);
+      const fees = counted.reduce((sum, t) => sum + Math.round(parseFloat(t.fee) * 100), 0);
+      $("st-sent").textContent = money(sent / 100);
+      $("st-fees").textContent = money(fees / 100);
+      $("st-pending").textContent = state.transfers.filter((t) => t.status === "PENDING").length;
+    }
+
+    function renderSkeleton() {
+      const body = $("rows");
+      body.replaceChildren();
+      for (let i = 0; i < 4; i++) {
+        const tr = document.createElement("tr");
+        tr.className = "skeleton";
+        for (let j = 0; j < 7; j++) {
+          const td = document.createElement("td");
+          td.appendChild(document.createElement("div"));
+          tr.appendChild(td);
+        }
+        body.appendChild(tr);
+      }
+    }
+
+    function renderTable() {
+      const body = $("rows");
+      body.replaceChildren();
+      const list = state.filter ? state.transfers.filter((t) => t.status === state.filter) : state.transfers;
+      $("empty").hidden = list.length > 0;
+
+      list.forEach((t) => {
+        const tr = document.createElement("tr");
+        const cell = (cls) => { const td = document.createElement("td"); if (cls) td.className = cls; tr.appendChild(td); return td; };
+
+        const ref = cell();
+        const id = document.createElement("div");
+        id.className = "ref num";
+        id.textContent = "TRF-" + String(t.id).padStart(5, "0");
+        const when = document.createElement("div");
+        when.className = "sub";
+        when.textContent = new Date(t.createdAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+        ref.append(id, when);
+
+        const rec = state.recipients[t.recipientId];
+        const who = cell();
+        const name = document.createElement("div");
+        name.textContent = rec ? rec.fullName : "Recipient #" + t.recipientId;
+        const acc = document.createElement("div");
+        acc.className = "sub";
+        acc.textContent = rec ? rec.accountNumber : "";
+        who.append(name, acc);
+
+        cell("r num").textContent = money(t.amount);
+        cell("r num").textContent = money(t.fee);
+        const total = cell("r num");
+        total.style.fontWeight = "600";
+        total.textContent = money(t.total);
+
+        const st = cell();
+        const badge = document.createElement("span");
+        badge.className = "badge " + t.status;
+        badge.textContent = t.status.charAt(0) + t.status.slice(1).toLowerCase();
+        st.appendChild(badge);
+
+        const act = cell("r");
+        if (t.status === "PENDING") {
+          const btn = document.createElement("button");
+          btn.className = "link-danger";
+          btn.textContent = "Cancel";
+          btn.addEventListener("click", () => askCancel(t));
+          act.appendChild(btn);
+        }
+        body.appendChild(tr);
+      });
+    }
+
+    async function loadTransfers() {
+      renderSkeleton();
+      state.transfers = await api("/customers/" + $("customer").value + "/transfers");
+      renderStats();
+      renderTable();
+    }
+
+    async function onCustomerChange() {
+      const recipients = await api("/customers/" + $("customer").value + "/recipients");
+      state.recipients = Object.fromEntries(recipients.map((r) => [r.id, r]));
+      fillSelect($("recipient"), recipients, (r) => r.fullName + " · " + r.accountNumber);
+      await loadTransfers();
+    }
+
+    let pendingCancel = null;
+    function askCancel(t) {
+      pendingCancel = t;
+      $("confirm-text").textContent = "TRF-" + String(t.id).padStart(5, "0") + " for " + money(t.total) + " will be cancelled. This cannot be undone.";
+      $("confirm").showModal();
+    }
+    $("confirm-no").addEventListener("click", () => $("confirm").close());
+    $("confirm-yes").addEventListener("click", async () => {
+      const t = pendingCancel;
+      $("confirm").close();
+      try {
+        await api("/transfers/" + t.id + "/cancel", { method: "PATCH" });
+        toast("Transfer cancelled", "TRF-" + String(t.id).padStart(5, "0") + " was cancelled.");
+      } catch (err) {
+        toast("Could not cancel", err.message, true);
+      }
+      await loadTransfers();
+    });
+
+    $("form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const btn = $("submit");
+      btn.disabled = true;
+      btn.classList.add("loading");
+      try {
+        const created = await api("/transfers", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            customerId: Number($("customer").value),
+            recipientId: Number($("recipient").value),
+            amount: $("amount").value,
+          }),
+        });
+        toast("Transfer created", "TRF-" + String(created.id).padStart(5, "0") + " · you pay " + money(created.total));
+        $("amount").value = "";
+        updateSummary();
+        await loadTransfers();
+      } catch (err) {
+        toast("Transfer not created", err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove("loading");
+      }
+    });
+
+    document.querySelectorAll(".chip").forEach((chip) =>
+      chip.addEventListener("click", () => { $("amount").value = chip.dataset.v; updateSummary(); })
+    );
+
+    document.querySelectorAll(".tab").forEach((tab) =>
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", "false"));
+        tab.setAttribute("aria-selected", "true");
+        state.filter = tab.dataset.s;
+        renderTable();
+      })
+    );
+
+    $("customer").addEventListener("change", () => onCustomerChange().catch((e) => toast("Error", e.message, true)));
+    $("amount").addEventListener("input", updateSummary);
+
+    (async () => {
+      try {
+        const customers = await api("/customers");
+        fillSelect($("customer"), customers, (c) => c.fullName);
+        await onCustomerChange();
+      } catch (e) {
+        toast("Could not load data", e.message, true);
+      }
+    })();
+  </script>
+</body>
+</html>
