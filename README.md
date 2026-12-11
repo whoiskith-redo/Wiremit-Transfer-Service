@@ -44,4 +44,3 @@ Rate was 0.3 instead of 0.03, `fee == 2` was a comparison instead of an assignme
 - Database migrations (for example Alembic) instead of init scripts.
 - Authentication and idempotency keys on POST /transfers.
 - Pagination on the list endpoint.
-- A simple web page for creating and viewing transfers.
